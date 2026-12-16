@@ -17,4 +17,6 @@ langchain-classic
 pypdf
 openai
 langchain-text-splitters
-langchain-classic
+chromadb
+sentence-transformers
+pypdf
