@@ -1,55 +1,158 @@
-# Enhanced Q&A Chatbot with Groq
+<div align="center">
 
-A lightweight AI-powered question-and-answer chatbot built with **Streamlit**, **LangChain**, and **Groq**. Ask questions in a simple web interface and receive responses from a selectable Groq-hosted language model.
+# Q&A Chatbot & RAG Playground
 
-## Features
+**From simple LLM chat to document-aware conversational AI.**
 
-- **Interactive Streamlit interface** for submitting questions.
-- **Groq LLM integration** through LangChain's `ChatGroq` integration.
-- **Model selection** between:
-  - `openai/gpt-oss-20b`
-  - `openai/gpt-oss-120b`
-- **Configurable generation settings**:
-  - Temperature (0.0–1.0)
-  - Maximum response tokens (50–300)
-- **Prompt-based responses** using `ChatPromptTemplate`.
-- **LangSmith tracing** for monitoring and debugging LangChain runs.
+A hands-on collection of three Streamlit applications exploring Groq-powered chat, Retrieval-Augmented Generation (RAG), vector search, and conversational memory.
 
-## Tech Stack
+<br/>
 
-| Technology | Purpose |
-| --- | --- |
-| Python | Application language |
-| Streamlit | Web interface |
-| LangChain | Prompt and model orchestration |
-| `langchain-groq` | Connects LangChain to Groq models |
-| Groq API | LLM inference |
-| LangSmith | Optional LangChain tracing and observability |
-| python-dotenv | Loads environment variables from `.env` |
+![Python](https://img.shields.io/badge/Python-3.14-3776AB?logo=python&logoColor=white)
+![Streamlit](https://img.shields.io/badge/Streamlit-app-FF4B4B?logo=streamlit&logoColor=white)
+![LangChain](https://img.shields.io/badge/LangChain-powered-1C3C3C?logo=langchain&logoColor=white)
+![Groq](https://img.shields.io/badge/LLM-Groq-F55036)
+![Hugging_Face](https://img.shields.io/badge/Embeddings-Hugging%20Face-FFD21E?logo=huggingface&logoColor=black)
 
-## Project Structure
+[Explore the apps](#-the-apps) · [Getting started](#-getting-started) · [Project structure](#-project-structure)
 
-```text
-1-Q-A-ChatBot/
-├── app.py
-├── requirements.txt
-├── pyproject.toml
-├── .env.example
-├── .gitignore
-└── src/
-    └── qa_chatbot/
-        └── __init__.py
+</div>
+
+---
+
+## Overview
+
+This repository follows a practical progression through building LLM-powered question-answering systems:
+
+1. **Ask an LLM** — build a basic Q&A chatbot with Groq.
+2. **Ground answers in documents** — retrieve relevant content from research-paper PDFs using embeddings and FAISS.
+3. **Add conversational context** — chat with uploaded PDFs using ChromaDB, history-aware retrieval, and session-based message history.
+
+Each application is a standalone Streamlit app, so you can explore and run them independently.
+
+## ✨ The Apps
+
+| | Application | What you'll explore |
+|---|---|---|
+| **01** | [Basic Q&A Chatbot](./1-Q%26A%20Chatbot/) | Groq models, prompt templates, LCEL, configurable generation, LangSmith tracing |
+| **02** | [RAG Document Q&A](./2-RAG%20Document%20Q%26A/) | PDF ingestion, text chunking, Hugging Face embeddings, FAISS, retrieval chains |
+| **03** | [Conversational RAG](./3-RAG%20Q%26A%20Conversation/) | PDF uploads, Qwen embeddings, ChromaDB, history-aware retrieval, chat history |
+
+### 01 · Basic Q&A Chatbot
+
+A straightforward chatbot that sends a user question to a Groq-hosted model and displays the generated answer.
+
+**Highlights**
+- Select between `openai/gpt-oss-20b` and `openai/gpt-oss-120b`.
+- Configure temperature and maximum output tokens.
+- Compose the prompt → model → parser workflow with LangChain Expression Language (LCEL).
+- Configure LangSmith tracing.
+
+**Run it**
+
+```bash
+streamlit run "1-Q&A Chatbot/app.py"
 ```
 
-The Streamlit application is launched from the root-level `app.py`.
+Add your Groq API key in the app's sidebar.
 
-## Prerequisites
+### 02 · RAG Document Q&A
 
-- Python **3.14 or newer** (as specified in `pyproject.toml`).
+Ask questions about a local collection of research-paper PDFs. The application indexes document chunks in FAISS and retrieves relevant context for the LLM.
+
+**Under the hood**
+1. Load PDFs from `research_papers/` with `PyPDFDirectoryLoader`.
+2. Split text into 1,000-character chunks with 200-character overlap.
+3. Create embeddings with `sentence-transformers/all-MiniLM-L6-v2`.
+4. Index the chunks in a FAISS vector store.
+5. Retrieve relevant content and pass it to the Groq model.
+6. Inspect the retrieved context in the app.
+
+**Prepare your documents**
+
+Create a `research_papers` directory in the repository root and add your own PDFs:
+
+```text
+research_papers/
+├── paper-1.pdf
+└── paper-2.pdf
+```
+
+**Run it**
+
+```bash
+streamlit run "2-RAG Document Q&A/app.py"
+```
+
+Set `GROQ_API_KEY` in the root `.env` file, then click **Document Embedding** before submitting a question.
+
+### 03 · Conversational RAG
+
+Take document Q&A a step further. Upload PDF files and ask questions that can build on earlier messages in the same session.
+
+**Highlights**
+- Extract PDF text with `pypdf`.
+- Generate normalized embeddings with `Qwen/Qwen3-Embedding-0.6B`.
+- Store and retrieve document vectors with ChromaDB.
+- Use a history-aware retriever to reformulate follow-up questions.
+- Manage session-specific messages with `RunnableWithMessageHistory` and `InMemoryChatMessageHistory`.
+- Display the conversation with Streamlit's chat components.
+
+**Retrieval flow**
+
+```text
+PDF upload
+    ↓
+Text extraction & chunking
+    ↓
+Hugging Face embeddings
+    ↓
+ChromaDB vector store
+    ↓
+Question + conversation history
+    ↓
+History-aware retriever
+    ↓
+Relevant document context
+    ↓
+Groq chat model
+    ↓
+Answer in the chat interface
+```
+
+**Run it**
+
+```bash
+streamlit run "3-RAG Q&A Conversation/app.py"
+```
+
+Enter your Groq API key, upload PDF files, set a session ID, and start asking questions.
+
+---
+
+## 🧰 Tech Stack
+
+| Technology | Used for |
+|---|---|
+| **Python 3.14** | Application development |
+| **Streamlit** | Interactive web interfaces |
+| **LangChain** | Prompts, model orchestration, retrieval chains |
+| **LangChain Classic** | Document-combination and retrieval-chain utilities |
+| **Groq** | LLM inference via `ChatGroq` |
+| **Hugging Face** | Text embedding models |
+| **FAISS** | Vector similarity search (App 02) |
+| **ChromaDB** | Vector storage and retrieval (App 03) |
+| **PyPDF** | PDF text extraction |
+| **LangSmith** | Tracing configuration (App 01) |
+
+## 🚀 Getting Started
+
+### Prerequisites
+
+- Python **3.14** (the repository's `.python-version` specifies this version).
 - A [Groq API key](https://console.groq.com/keys).
-- A [LangSmith API key](https://smith.langchain.com/) for the tracing configuration used by this project.
-
-## Getting Started
+- Internet access to download embedding models on first use.
+- Optional: a [LangSmith API key](https://smith.langchain.com/) for tracing in the first app.
 
 ### 1. Clone the repository
 
@@ -58,9 +161,9 @@ git clone https://github.com/Vinay980/1-Q-A-ChatBot.git
 cd 1-Q-A-ChatBot
 ```
 
-### 2. Create and activate a virtual environment
+### 2. Create a virtual environment
 
-**Windows (PowerShell)**
+**Windows · PowerShell**
 
 ```powershell
 python -m venv .venv
@@ -81,70 +184,109 @@ python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-### 4. Configure LangSmith
+### 4. Configure environment variables
 
-Create a `.env` file in the project root using `.env.example` as a reference:
+Create a `.env` file in the repository root. Use `.env.example` as a reference:
 
 ```env
-LANGCHAIN_API_KEY=your_langsmith_api_key
 GROQ_API_KEY=your_groq_api_key
+LANGCHAIN_API_KEY=your_langsmith_api_key
+LANGCHAIN_PROJECT=your_langsmith_project_name
+HF_TOKEN=your_huggingface_token
+HUGGINGFACEHUB_API_TOKEN=your_huggingface_token
 ```
 
-The current app reads `LANGCHAIN_API_KEY` from the environment for LangSmith tracing. The Groq key is entered separately in the app's sidebar; the `GROQ_API_KEY` entry in `.env` is a reference placeholder and is not currently read by `app.py`.
+> **API key safety:** Never commit your real `.env` file or expose API keys in source code. Keep credentials private.
 
-Keep your real `.env` file private. Do not commit API keys to GitHub.
+**Which app uses what?**
 
-### 5. Run the application
+| App | Configuration |
+|---|---|
+| Basic Q&A | Groq key entered in the sidebar; `LANGCHAIN_API_KEY` is used for LangSmith tracing. |
+| RAG Document Q&A | Reads `GROQ_API_KEY` from the root `.env` file. |
+| Conversational RAG | Groq key entered in the app interface; embedding model is loaded from Hugging Face. |
 
-From the repository root, run:
+The Hugging Face token variables are present in the example environment file, but the current app code does not explicitly read them.
+
+### 5. Launch an app
+
+Run the command for the application you want to explore:
 
 ```bash
-streamlit run app.py
+# 01 — Basic Q&A
+streamlit run "1-Q&A Chatbot/app.py"
+
+# 02 — RAG with FAISS
+streamlit run "2-RAG Document Q&A/app.py"
+
+# 03 — Conversational RAG with ChromaDB
+streamlit run "3-RAG Q&A Conversation/app.py"
 ```
 
-Streamlit will display a local URL (usually [http://localhost:8501](http://localhost:8501)) where you can open the chatbot.
+Streamlit will print the local URL, usually **http://localhost:8501**.
 
-## How to Use
+---
 
-1. Open the app in your browser.
-2. Enter your **Groq API key** in the password-protected field in the sidebar.
-3. Choose either `openai/gpt-oss-20b` or `openai/gpt-oss-120b`.
-4. Adjust the **Temperature** and **Max Tokens** sliders as needed.
-5. Enter a question in the input field and submit it.
-6. Read the generated answer in the main interface.
-
-## How It Works
-
-The application uses a simple LangChain Expression Language (LCEL) pipeline:
+## 📁 Project Structure
 
 ```text
-User question
-     |
-     v
-ChatPromptTemplate
-     |
-     v
-ChatGroq
-     |
-     v
-StrOutputParser
-     |
-     v
-Generated answer in Streamlit
+1-Q-A-ChatBot/
+│
+├── 1-Q&A Chatbot/
+│   └── app.py
+│
+├── 2-RAG Document Q&A/
+│   └── app.py
+│
+├── 3-RAG Q&A Conversation/
+│   ├── app.py
+│   └── temp.pdf
+│
+├── src/
+│   └── qa_chatbot/
+│       └── __init__.py
+│
+├── .env.example
+├── .gitignore
+├── .python-version
+├── pyproject.toml
+├── requirements.txt
+└── README.md
 ```
 
-1. `ChatPromptTemplate` combines a system instruction with the user's question.
-2. `ChatGroq` sends the prompt to the selected Groq model using the supplied API key and generation settings.
-3. `StrOutputParser` converts the model output into a plain string.
-4. Streamlit displays the answer.
+## 📝 Notes
 
-## Current Scope
+- Each folder contains an independent Streamlit entry point.
+- App 02 expects a `research_papers/` directory at the repository root. Add your own PDF files; this directory is not included.
+- App 03 stores conversation history in memory through Streamlit session state. It is not persistent across application restarts.
+- Embedding models may need to be downloaded the first time an application runs.
+- `requirements.txt` contains dependencies for the examples and currently includes some duplicate entries.
+- The Streamlit commands above run the individual app files directly; the `pyproject.toml` script entry is not the launch command for these demos.
 
-This project currently handles one question per submission. It does not yet implement persistent chat history, document upload, retrieval-augmented generation (RAG), or streaming output.
+## 🗺️ Learning Path
 
-## Author
+If you're exploring the repository to learn RAG, this is the recommended order:
+
+```text
+01 · LLM + Prompting
+          ↓
+02 · Documents + Embeddings + Vector Search
+          ↓
+03 · Retrieval + Chat History + Conversational RAG
+```
+
+## 👨‍💻 Author
 
 **Vinay Kumar Mahto**
 
-- GitHub: [@Vinay980](https://github.com/Vinay980)
-- Project: [1-Q-A-ChatBot](https://github.com/Vinay980/1-Q-A-ChatBot)
+[![GitHub](https://img.shields.io/badge/GitHub-Vinay980-181717?logo=github)](https://github.com/Vinay980)
+
+---
+
+<div align="center">
+
+**Built while learning and experimenting with Generative AI, LangChain, and RAG.**
+
+If you find this repository useful, consider giving it a ⭐
+
+</div>
