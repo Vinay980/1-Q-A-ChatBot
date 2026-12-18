@@ -1,10 +1,10 @@
 <div align="center">
 
-# Q&A Chatbot & RAG Playground
+# Q&A Chatbot & AI Search Playground
 
-**From simple LLM chat to document-aware conversational AI.**
+**From LLM-powered chat to document-aware RAG and tool-using AI agents.**
 
-A hands-on collection of three Streamlit applications exploring Groq-powered chat, Retrieval-Augmented Generation (RAG), vector search, and conversational memory.
+A collection of four hands-on Streamlit applications exploring Groq-powered chat, Retrieval-Augmented Generation (RAG), conversational memory, web and research search, and agentic tool use with LangChain.
 
 <br/>
 
@@ -12,7 +12,9 @@ A hands-on collection of three Streamlit applications exploring Groq-powered cha
 ![Streamlit](https://img.shields.io/badge/Streamlit-app-FF4B4B?logo=streamlit&logoColor=white)
 ![LangChain](https://img.shields.io/badge/LangChain-powered-1C3C3C?logo=langchain&logoColor=white)
 ![Groq](https://img.shields.io/badge/LLM-Groq-F55036)
-![Hugging_Face](https://img.shields.io/badge/Embeddings-Hugging%20Face-FFD21E?logo=huggingface&logoColor=black)
+![Hugging Face](https://img.shields.io/badge/Embeddings-Hugging%20Face-FFD21E?logo=huggingface&logoColor=black)
+![FAISS](https://img.shields.io/badge/Vector%20Store-FAISS-00599C)
+![ChromaDB](https://img.shields.io/badge/Vector%20Store-ChromaDB-FF6F00)
 
 [Explore the apps](#-the-apps) · [Getting started](#-getting-started) · [Project structure](#-project-structure)
 
@@ -22,31 +24,28 @@ A hands-on collection of three Streamlit applications exploring Groq-powered cha
 
 ## Overview
 
-This repository follows a practical progression through building LLM-powered question-answering systems:
+This repository documents a practical progression in building LLM-powered applications, from a simple chatbot to retrieval-augmented and tool-using AI systems.
 
-1. **Ask an LLM** — build a basic Q&A chatbot with Groq.
-2. **Ground answers in documents** — retrieve relevant content from research-paper PDFs using embeddings and FAISS.
-3. **Add conversational context** — chat with uploaded PDFs using ChromaDB, history-aware retrieval, and session-based message history.
+| Stage | Application | Main concepts |
+|---|---|---|
+| 01 | Basic Q&A Chatbot | Groq LLMs, prompt templates, LCEL, model configuration |
+| 02 | RAG Document Q&A | PDF ingestion, chunking, embeddings, FAISS retrieval |
+| 03 | Conversational RAG | PDF uploads, Qwen embeddings, ChromaDB, history-aware retrieval |
+| 04 | Search Engine with Tools & Agents | LangChain agents, tool calling, web search, Wikipedia, ArXiv, documentation RAG |
 
-Each application is a standalone Streamlit app, so you can explore and run them independently.
+Each application has its own Streamlit entry point and can be run independently.
 
 ## ✨ The Apps
 
-| | Application | What you'll explore |
-|---|---|---|
-| **01** | [Basic Q&A Chatbot](./1-Q%26A%20Chatbot/) | Groq models, prompt templates, LCEL, configurable generation, LangSmith tracing |
-| **02** | [RAG Document Q&A](./2-RAG%20Document%20Q%26A/) | PDF ingestion, text chunking, Hugging Face embeddings, FAISS, retrieval chains |
-| **03** | [Conversational RAG](./3-RAG%20Q%26A%20Conversation/) | PDF uploads, Qwen embeddings, ChromaDB, history-aware retrieval, chat history |
-
 ### 01 · Basic Q&A Chatbot
 
-A straightforward chatbot that sends a user question to a Groq-hosted model and displays the generated answer.
+A simple LLM-powered chatbot that sends user questions to Groq-hosted models and displays generated responses.
 
-**Highlights**
-- Select between `openai/gpt-oss-20b` and `openai/gpt-oss-120b`.
+**What it includes**
+- Choose between `openai/gpt-oss-20b` and `openai/gpt-oss-120b`.
 - Configure temperature and maximum output tokens.
-- Compose the prompt → model → parser workflow with LangChain Expression Language (LCEL).
-- Configure LangSmith tracing.
+- Build the prompt → model → output parser pipeline with LangChain Expression Language (LCEL).
+- Configure LangSmith tracing for observability.
 
 **Run it**
 
@@ -54,23 +53,23 @@ A straightforward chatbot that sends a user question to a Groq-hosted model and 
 streamlit run "1-Q&A Chatbot/app.py"
 ```
 
-Add your Groq API key in the app's sidebar.
+Enter your Groq API key in the sidebar.
 
 ### 02 · RAG Document Q&A
 
-Ask questions about a local collection of research-paper PDFs. The application indexes document chunks in FAISS and retrieves relevant context for the LLM.
+Ask questions about a local collection of research-paper PDFs. The app creates embeddings for document chunks, stores them in FAISS, and retrieves relevant context for question answering.
 
-**Under the hood**
-1. Load PDFs from `research_papers/` with `PyPDFDirectoryLoader`.
-2. Split text into 1,000-character chunks with 200-character overlap.
-3. Create embeddings with `sentence-transformers/all-MiniLM-L6-v2`.
-4. Index the chunks in a FAISS vector store.
-5. Retrieve relevant content and pass it to the Groq model.
-6. Inspect the retrieved context in the app.
+**RAG pipeline**
+1. Load PDF files from the root `research_papers/` directory using `PyPDFDirectoryLoader`.
+2. Split documents into 1,000-character chunks with 200-character overlap.
+3. Generate embeddings with `sentence-transformers/all-MiniLM-L6-v2`.
+4. Store document vectors in FAISS.
+5. Retrieve relevant chunks and pass them to the Groq model.
+6. Inspect retrieved document context alongside the answer.
 
 **Prepare your documents**
 
-Create a `research_papers` directory in the repository root and add your own PDFs:
+Create a `research_papers` folder in the repository root and add PDF files:
 
 ```text
 research_papers/
@@ -84,40 +83,41 @@ research_papers/
 streamlit run "2-RAG Document Q&A/app.py"
 ```
 
-Set `GROQ_API_KEY` in the root `.env` file, then click **Document Embedding** before submitting a question.
+This app reads `GROQ_API_KEY` from the root `.env` file. Click **Document Embedding** to build the vector store before asking questions.
 
-### 03 · Conversational RAG
+### 03 · Conversational RAG with PDF Uploads
 
-Take document Q&A a step further. Upload PDF files and ask questions that can build on earlier messages in the same session.
+A conversational document Q&A application that combines PDF text extraction, vector retrieval, and chat history to handle follow-up questions.
 
-**Highlights**
-- Extract PDF text with `pypdf`.
-- Generate normalized embeddings with `Qwen/Qwen3-Embedding-0.6B`.
-- Store and retrieve document vectors with ChromaDB.
-- Use a history-aware retriever to reformulate follow-up questions.
-- Manage session-specific messages with `RunnableWithMessageHistory` and `InMemoryChatMessageHistory`.
-- Display the conversation with Streamlit's chat components.
+**What it includes**
+- PDF upload through Streamlit.
+- PDF text extraction using `pypdf`.
+- Normalized embeddings with `Qwen/Qwen3-Embedding-0.6B`.
+- ChromaDB vector storage with a retriever configured to return relevant chunks.
+- History-aware question reformulation using `create_history_aware_retriever`.
+- Conversational question answering with `RunnableWithMessageHistory`.
+- Session-specific in-memory chat history using `InMemoryChatMessageHistory`.
 
 **Retrieval flow**
 
 ```text
 PDF upload
     ↓
-Text extraction & chunking
+PDF text extraction
     ↓
-Hugging Face embeddings
+Text splitting and chunking
+    ↓
+Qwen embeddings
     ↓
 ChromaDB vector store
     ↓
-Question + conversation history
+History-aware retrieval
     ↓
-History-aware retriever
+Relevant document context + chat history
     ↓
-Relevant document context
+Groq LLM
     ↓
-Groq chat model
-    ↓
-Answer in the chat interface
+Context-aware answer
 ```
 
 **Run it**
@@ -126,33 +126,90 @@ Answer in the chat interface
 streamlit run "3-RAG Q&A Conversation/app.py"
 ```
 
-Enter your Groq API key, upload PDF files, set a session ID, and start asking questions.
+Enter your Groq API key, upload PDF documents, provide a session ID, and ask questions about the document content.
+
+### 04 · Search Engine with Tools & Agents
+
+A tool-using AI research assistant built with LangChain's `create_agent`. The agent selects from specialized tools according to the user's question.
+
+**Available tools**
+
+| Tool | Purpose |
+|---|---|
+| **DuckDuckGo Search** | Search the web and return relevant result titles, summaries, and URLs |
+| **Wikipedia Search** | Find a Wikipedia page and retrieve a short summary |
+| **ArXiv Search** | Find academic research papers, authors, publication dates, abstracts, and links |
+| **LangSmith Documentation Search** | Retrieve relevant content from LangSmith documentation using a local RAG pipeline |
+
+**How the documentation RAG tool works**
+1. Load the LangSmith documentation website with `WebBaseLoader`.
+2. Split the loaded content into chunks.
+3. Generate embeddings using `sentence-transformers/all-MiniLM-L6-v2`.
+4. Create a FAISS vector store.
+5. Retrieve relevant documentation chunks when the agent calls the LangSmith search tool.
+
+The retriever is cached with Streamlit's `st.cache_resource` so the documentation index does not need to be rebuilt on every rerun.
+
+**Agent workflow**
+
+```text
+User question
+     ↓
+LangChain agent (Groq LLM)
+     ↓
+Select the relevant tool
+     ├── DuckDuckGo web search
+     ├── Wikipedia search
+     ├── ArXiv research search
+     └── LangSmith documentation RAG
+     ↓
+Tool results
+     ↓
+Agent composes an answer
+     ↓
+Streamlit chat interface
+```
+
+**Run it**
+
+```bash
+streamlit run "4-Search Engine/app.py"
+```
+
+Enter your Groq API key in the sidebar. The app uses the `openai/gpt-oss-20b` model through Groq.
+
+The folder also contains `tools_agents.ipynb`, a notebook for exploring the search tools and agent workflow.
 
 ---
 
 ## 🧰 Tech Stack
 
-| Technology | Used for |
+| Technology | How it's used |
 |---|---|
 | **Python 3.14** | Application development |
-| **Streamlit** | Interactive web interfaces |
-| **LangChain** | Prompts, model orchestration, retrieval chains |
-| **LangChain Classic** | Document-combination and retrieval-chain utilities |
-| **Groq** | LLM inference via `ChatGroq` |
-| **Hugging Face** | Text embedding models |
-| **FAISS** | Vector similarity search (App 02) |
-| **ChromaDB** | Vector storage and retrieval (App 03) |
+| **Streamlit** | Interactive chatbot and search interfaces |
+| **LangChain** | Prompting, model orchestration, tools, and agents |
+| **LangChain Classic** | Retrieval and document-combination chain utilities |
+| **LangChain Groq** | Groq model integration |
+| **Groq** | LLM inference |
+| **Hugging Face** | Sentence Transformer and Qwen embedding models |
+| **FAISS** | Vector similarity search in Apps 02 and 04 |
+| **ChromaDB** | Vector storage and retrieval in App 03 |
 | **PyPDF** | PDF text extraction |
-| **LangSmith** | Tracing configuration (App 01) |
+| **DuckDuckGo Search** | Web search tool |
+| **Wikipedia** | General knowledge search tool |
+| **ArXiv** | Academic paper search tool |
+| **LangSmith** | LLM tracing configuration in App 01 |
+| **WebBaseLoader** | Loading LangSmith documentation for retrieval in App 04 |
 
 ## 🚀 Getting Started
 
 ### Prerequisites
 
-- Python **3.14** (the repository's `.python-version` specifies this version).
+- Python **3.14** (as specified in `.python-version`).
 - A [Groq API key](https://console.groq.com/keys).
-- Internet access to download embedding models on first use.
-- Optional: a [LangSmith API key](https://smith.langchain.com/) for tracing in the first app.
+- Internet access for web/search tools and downloading embedding models on first use.
+- Optional: a [LangSmith API key](https://smith.langchain.com/) for tracing in App 01.
 
 ### 1. Clone the repository
 
@@ -161,7 +218,7 @@ git clone https://github.com/Vinay980/1-Q-A-ChatBot.git
 cd 1-Q-A-ChatBot
 ```
 
-### 2. Create a virtual environment
+### 2. Create and activate a virtual environment
 
 **Windows · PowerShell**
 
@@ -170,7 +227,7 @@ python -m venv .venv
 .venv\Scripts\Activate.ps1
 ```
 
-**macOS / Linux**
+**macOS · Linux**
 
 ```bash
 python3 -m venv .venv
@@ -194,36 +251,41 @@ LANGCHAIN_API_KEY=your_langsmith_api_key
 LANGCHAIN_PROJECT=your_langsmith_project_name
 HF_TOKEN=your_huggingface_token
 HUGGINGFACEHUB_API_TOKEN=your_huggingface_token
+USER_AGENT=MyLangChainRAGBot/1.0
 ```
 
-> **API key safety:** Never commit your real `.env` file or expose API keys in source code. Keep credentials private.
-
-**Which app uses what?**
+**Configuration by application**
 
 | App | Configuration |
 |---|---|
-| Basic Q&A | Groq key entered in the sidebar; `LANGCHAIN_API_KEY` is used for LangSmith tracing. |
-| RAG Document Q&A | Reads `GROQ_API_KEY` from the root `.env` file. |
-| Conversational RAG | Groq key entered in the app interface; embedding model is loaded from Hugging Face. |
+| 01 · Basic Q&A | Enter the Groq key in the sidebar. LangSmith tracing reads `LANGCHAIN_API_KEY`. |
+| 02 · RAG Document Q&A | Reads `GROQ_API_KEY` from the root `.env` file. |
+| 03 · Conversational RAG | Enter the Groq key in the app interface. |
+| 04 · Search Engine | Enter the Groq key in the sidebar; the app also loads values from the root `.env` file. |
 
-The Hugging Face token variables are present in the example environment file, but the current app code does not explicitly read them.
+The Hugging Face token variables are included in the example configuration, but the current application code does not explicitly read them.
 
-### 5. Launch an app
+> **Keep credentials safe:** Never commit your real `.env` file or expose API keys in source code. Keep secrets private.
 
-Run the command for the application you want to explore:
+### 5. Run an application
+
+Start the app you want to explore:
 
 ```bash
-# 01 — Basic Q&A
+# 01 — Basic Q&A Chatbot
 streamlit run "1-Q&A Chatbot/app.py"
 
-# 02 — RAG with FAISS
+# 02 — RAG Document Q&A with FAISS
 streamlit run "2-RAG Document Q&A/app.py"
 
 # 03 — Conversational RAG with ChromaDB
 streamlit run "3-RAG Q&A Conversation/app.py"
+
+# 04 — Search Engine with Tools & Agents
+streamlit run "4-Search Engine/app.py"
 ```
 
-Streamlit will print the local URL, usually **http://localhost:8501**.
+Streamlit will display a local URL, usually **http://localhost:8501**.
 
 ---
 
@@ -242,6 +304,10 @@ Streamlit will print the local URL, usually **http://localhost:8501**.
 │   ├── app.py
 │   └── temp.pdf
 │
+├── 4-Search Engine/
+│   ├── app.py
+│   └── tools_agents.ipynb
+│
 ├── src/
 │   └── qa_chatbot/
 │       └── __init__.py
@@ -254,25 +320,29 @@ Streamlit will print the local URL, usually **http://localhost:8501**.
 └── README.md
 ```
 
-## 📝 Notes
+## 📝 Implementation Notes
 
-- Each folder contains an independent Streamlit entry point.
-- App 02 expects a `research_papers/` directory at the repository root. Add your own PDF files; this directory is not included.
-- App 03 stores conversation history in memory through Streamlit session state. It is not persistent across application restarts.
-- Embedding models may need to be downloaded the first time an application runs.
-- `requirements.txt` contains dependencies for the examples and currently includes some duplicate entries.
-- The Streamlit commands above run the individual app files directly; the `pyproject.toml` script entry is not the launch command for these demos.
+- Each numbered folder contains an independent Streamlit application.
+- App 02 expects a `research_papers/` directory in the repository root. Add your own PDFs; the directory is not included.
+- App 03 keeps chat history in memory for the current Streamlit session. It is not persistent across application restarts.
+- App 03 currently accepts multiple PDF uploads, but its extraction loop needs to be adjusted to process every uploaded file; the current implementation extracts pages from the last uploaded PDF only.
+- App 04 downloads and indexes LangSmith documentation when its cached retriever is first initialized. It requires network access for this step and for the external search tools.
+- Embedding models may take time to download the first time they are used.
+- The repository's `requirements.txt` includes some duplicate dependency entries.
+- The apps are launched directly with Streamlit commands; the `pyproject.toml` script entry is not the launch command for these demos.
 
 ## 🗺️ Learning Path
 
-If you're exploring the repository to learn RAG, this is the recommended order:
+Explore the applications in order to understand how the concepts build on one another:
 
 ```text
-01 · LLM + Prompting
-          ↓
-02 · Documents + Embeddings + Vector Search
-          ↓
-03 · Retrieval + Chat History + Conversational RAG
+01 · LLMs, Prompt Templates & LCEL
+                 ↓
+02 · Document Loading, Embeddings & Vector Search
+                 ↓
+03 · Conversational RAG & Chat History
+                 ↓
+04 · Tool Calling, Search Agents & Documentation RAG
 ```
 
 ## 👨‍💻 Author
@@ -285,7 +355,7 @@ If you're exploring the repository to learn RAG, this is the recommended order:
 
 <div align="center">
 
-**Built while learning and experimenting with Generative AI, LangChain, and RAG.**
+**Built while learning and experimenting with Generative AI, LangChain, RAG, and AI agents.**
 
 If you find this repository useful, consider giving it a ⭐
 
